@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Otomatik Bilet Paneli PRO</title>
+<link rel="icon" type="image/png" href="https://r.resimlink.com/3AfCyGUtq6YX.png?v=4">
+<link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+<div id="loading" class="loading hidden"><div class="card loading-card"><img class="loader-logo" src="https://r.resimlink.com/3AfCyGUtq6YX.png?v=4"><h2>BUGIBET TICKET VAULT</h2><p style="color:var(--muted);margin-top:8px">Sistem yükleniyor...</p></div></div>
+<div id="drawModal" class="draw-modal hidden"><div class="draw-box"><div class="draw-title">T ÇEKİLİŞ BAŞLADI</div><div id="drawPrize" class="draw-prize">Hazırlanıyor...</div><div id="drawTicket" class="draw-ticket">BG-XXXXXX</div><div id="drawUser" class="draw-user">Kazanan aranıyor...</div><div class="draw-loader"></div></div></div>
+<div id="detailModal" class="modal hidden"><div class="card modal-box"><button class="secondary modal-close" onclick="closeDetail()">Kapat</button><div id="detailContent"></div></div></div>
+<div id="loginScreen" class="login"><div class="card login-box"><h1>BİLET PANELİ</h1><p>500.000₺ bilet etkinliği admin paneli</p><div class="login-row"><input id="passwordInput" type="password" placeholder="Admin şifresi"><button onclick="login()">Panele Gir</button><p id="loginError" style="color:#f87171"></p><p style="font-size:12px;color:#8f819f">Roller: owner123 / admin123 / view123</p></div></div></div>
+<div id="app" class="hidden"><div class="container"><div class="header"><div><div class="brand-box"><div class="brand-orb"><img src="https://r.resimlink.com/3AfCyGUtq6YX.png?v=4" alt="Logo"></div><div class="logo">OTOMATİK<br>BİLET PANELİ</div><div class="badge"><span class="live-dot"></span>Sistem Aktif</div><div id="rolePill" class="role-pill">OWNER</div></div><div class="sidebar-menu"><button class="tab active sidebar-btn" onclick="openTab('participants',this)">Katılımcılar</button><button class="tab sidebar-btn" onclick="openTab('tickets',this)">Bilet Listesi</button><button class="tab sidebar-btn" onclick="openTab('draw',this)">Çekiliş</button><button class="tab sidebar-btn" onclick="openTab('prizes',this)">Ödül Ayarları</button><button class="tab sidebar-btn" onclick="openTab('verify',this)">Ticket Doğrula</button><button class="tab sidebar-btn" onclick="openTab('publicResults',this)">Public Sonuç</button><button class="tab sidebar-btn" onclick="openTab('history',this)">Geçmiş & Log</button><button class="tab sidebar-btn" onclick="openTab('settings',this)">Yedek Ayarlar</button>
+<button class="tab sidebar-btn" onclick="openTab('bonuslar',this)">Bonuslar</button>
+<button class="tab sidebar-btn" onclick="openTab('vipCark',this)">VIP Çark</button></div></div><button class="danger" onclick="logout()">Çıkış</button></div>
+<div class="grid"><div class="card stat"><div class="stat-icon">•</div><p>Toplam Katılımcı</p><h2 id="statUsers">0</h2></div><div class="card stat"><div class="stat-icon">₺</div><p>Toplam Yatırım</p><h2 id="statDeposit">0₺</h2></div><div class="card stat"><div class="stat-icon">T</div><p>Toplam Bilet</p><h2 id="statTickets">0</h2></div><div class="card stat"><div class="stat-icon">!</div><p>Onay Bekleyen</p><h2 id="statPending">0</h2></div></div>
+<section id="participants" class="section active"><h2>Manuel Katılımcı Ekle</h2><div class="notice">Kural: <b>1000₺ = 1 bilet</b>. Katılımcı önce beklemeye alınır. Onaylanınca biletler otomatik üretilir.</div><div class="tool-grid">
+<input id="participantSearch" oninput="renderParticipants()" placeholder="Kullanıcı ara">
+<select id="statusFilter" onchange="renderParticipants()">
+<option value="all">Tüm durumlar</option>
+<option value="pending">Bekleyen</option>
+<option value="approved">Onaylı</option>
+<option value="rejected">Reddedilen</option>
+</select>
+<button class="good admin-only" onclick="bulkApprovePending()">Bekleyenleri Onayla</button>
+<button class="danger" onclick="clearAllParticipants()">Katılımcıları Toplu Sil</button>
+</div><div class="form-grid admin-only"><input id="username" placeholder="Username / Kullanıcı adı"><input id="deposit" type="number" placeholder="Yatırım Tutarı ₺"><input id="note" placeholder="Not / UID / açıklama"><button onclick="addParticipant()">Ekle</button></div><div class="table-wrap"><table><thead><tr><th>Tarih</th><th>Kullanıcı</th><th>Yatırım</th><th>Bilet</th><th>Durum</th><th>Not</th><th>İşlem</th></tr></thead><tbody id="participantsTable"></tbody></table></div></section>
+<section id="tickets" class="section"><h2>T Tüm Biletler</h2><div class="tool-grid">
+<input id="ticketSearch" oninput="renderTickets()" placeholder="Ticket / kullanıcı ara">
+<button onclick="copyTickets()">Biletleri Kopyala</button>
+<button onclick="downloadCSV()">CSV İndir</button>
+<button class="purple" onclick="showRandomTicketCard()">VIP Ticket Kartı Göster</button>
+<button class="danger" onclick="clearAllTickets()">Biletleri Toplu Sil</button>
+</div><div id="ticketCardBox"></div><div class="table-wrap"><table><thead><tr><th>Ticket ID</th><th>Kullanıcı</th><th>Yatırım</th><th>Tarih</th></tr></thead><tbody id="ticketsTable"></tbody></table></div></section>
+<section id="draw" class="section"><h2>Çekiliş Paneli</h2><div class="notice">Aktif ödül dağılımına göre rastgele kazanan seçilir.</div><div id="prizeList"></div><div class="footer-actions"><button class="good admin-only" onclick="runDraw()">Çekilişi Başlat</button><button class="secondary admin-only" onclick="clearWinners()">Kazananları Temizle</button></div><h2 style="margin-top:24px">Kazanan Kartları</h2><div id="winnerCards" class="winner-grid"></div><div class="table-wrap"><table><thead><tr><th>Ödül</th><th>Tutar</th><th>Ticket</th><th>Kullanıcı</th></tr></thead><tbody id="winnersTable"></tbody></table></div></section>
+<section id="prizes" class="section"><h2>Ödül Dağılımı Düzenle</h2><div class="notice">Bu ayar tarayıcıda saklanır. Aynı ayarı ekipte de kullanmak için dosyayı güncel haliyle dağıt.</div><div id="prizeEditor"></div><div class="footer-actions"><button class="good admin-only" onclick="savePrizeSettings()">Ödülleri Kaydet</button><button class="secondary admin-only" onclick="addPrizeRow()">Yeni Ödül Satırı</button><button class="danger admin-only" onclick="resetPrizes()">Varsayılana Dön</button></div></section>
+<section id="verify" class="section"><h2>Ticket Doğrulama</h2><div class="two-grid"><div class="card" style="padding:20px"><input id="verifyInput" placeholder="BG-XXXXXX veya kullanıcı adı"><br><br><button onclick="verifyTicket()">Doğrula</button></div><div id="verifyResult" class="ticket-card">Sonuç burada görünecek.</div></div><h2 style="margin-top:24px">CSV Import</h2><div class="notice">CSV formatı: username,deposit,note. Her satır ayrı katılımcı.</div><textarea id="csvImportText" placeholder="mehmet34,5000,uid123\nahmet,2000,test"></textarea><div class="footer-actions"><button class="admin-only" onclick="importCSVText()">CSV’den Katılımcı Ekle</button></div></section>
+<section id="publicResults" class="section"><h2>Public Sonuç Sayfası Önizleme</h2><div class="notice">Bunu ekran görüntüsü veya ayrı public HTML için kullanabilirsin.</div><div id="publicResultBox" class="winner-grid"></div><button onclick="copyPublicResults()">Sonuç Metnini Kopyala</button></section>
+<section id="history" class="section"><h2>Çekiliş Geçmişi & Admin Log</h2><div class="two-grid"><div class="card" style="padding:20px"><h3>Çekiliş Geçmişi</h3><div id="historyBox"></div></div><div class="card" style="padding:20px"><h3>Admin Log</h3><div id="logBox"></div></div></div></section>
+
+<section id="bonuslar" class="section">
+  <h2>Bonuslar</h2>
+  <div class="notice">Bu bölüm çok yakında aktif olacak.</div>
+  <div class="card" style="padding:24px">
+    <h3>Çok Yakında</h3>
+    <p style="color:var(--muted);margin-top:8px">Bonus yönetimi, bonus sınıflandırma ve kampanya kutuları bu alana eklenecek.</p>
+  </div>
+</section>
+
+<section id="vipCark" class="section">
+  <h2>VIP Çark</h2>
+  <div class="notice">Bu bölüm çok yakında aktif olacak.</div>
+  <div class="card" style="padding:24px">
+    <h3>Çok Yakında</h3>
+    <p style="color:var(--muted);margin-top:8px">VIP çark sistemi, ödül slotları ve dönüş geçmişi bu alana eklenecek.</p>
+  </div>
+</section>
+
+<section id="settings" class="section"><h2>Yedekleme ve Sistem</h2><div class="footer-actions"><button onclick="exportBackup()">Yedek Al</button><button class="secondary" onclick="document.getElementById('backupFile').click()">Yedek Yükle</button><button class="danger owner-only" onclick="factoryReset()">Tüm Veriyi Sil</button></div><input id="backupFile" type="file" accept=".json" class="hidden" onchange="importBackup(event)"><br><br><h3>Admin Notu</h3><textarea id="adminNote" placeholder="Etkinlik notları..."></textarea><br><br><button onclick="saveNote()">Notu Kaydet</button></section>
+</div></div>
+
+<div id="notifyBox" class="notify hidden">
+  <div id="notifyText" class="notify-card"></div>
+</div>
+
+<script src="./js/app.js"></script>
+</body></html>
