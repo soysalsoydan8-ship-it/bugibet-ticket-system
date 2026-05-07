@@ -1,4 +1,5 @@
 const API_URL = "https://script.google.com/macros/s/AKfycbwB7mFeCPFQZIIKcfvjSrDeJ841X_UmP74wJfKoAGc-FwA-MoTLnXRC2w_nILBN273BEA/exec";
+const API_TOKEN = "BUGI_SECRET_2026";
 const ROLES = { owner:"owner123", admin:"admin123", viewer:"view123" };
 const DEFAULT_PRIZES = [{name:"Büyük Ödül", amount:100000, count:1},{name:"VIP Ödül", amount:50000, count:2},{name:"Premium Ödül", amount:20000, count:5},{name:"Lucky Ticket", amount:10000, count:10},{name:"Bonus Kazanan", amount:5000, count:20}];
 let prizes = JSON.parse(localStorage.getItem("prize_settings_v3") || "null") || DEFAULT_PRIZES;
@@ -10,7 +11,7 @@ function showLoading(){document.getElementById('loading').classList.remove('hidd
 function addLog(text){logs.unshift({time:new Date().toLocaleString('tr-TR'),text,role});logs=logs.slice(0,200);localStorage.setItem('admin_logs_v3',JSON.stringify(logs));renderLogs()}
 function canEdit(){return role==='owner'||role==='admin'} function canOwner(){return role==='owner'}
 function applyRoleUI(){document.getElementById('rolePill').innerText=role.toUpperCase();document.querySelectorAll('.admin-only').forEach(e=>e.classList.toggle('hidden',!canEdit()));document.querySelectorAll('.owner-only').forEach(e=>e.classList.toggle('hidden',!canOwner()))}
-async function api(action,payload={}){showLoading();try{const res=await fetch(API_URL,{method:'POST',body:JSON.stringify({action,...payload})});const data=await res.json();if(!data.ok){showNotify('Hata: '+(data.error||'Bilinmeyen hata'));throw new Error(data.error||'API Error')}return data}finally{hideLoading()}}
+async function api(action,payload={}){showLoading();try{const res=await fetch(API_URL,{method:'POST',body:JSON.stringify({action,token: API_TOKENpayload})});const data=await res.json();if(!data.ok){showNotify('Hata: '+(data.error||'Bilinmeyen hata'));throw new Error(data.error||'API Error')}return data}finally{hideLoading()}}
 async function refreshData(){const data=await api('getData');db.participants=data.participants||[];db.tickets=data.tickets||[];db.winners=data.winners||[];render()}
 function login(){const pass=document.getElementById('passwordInput').value;let found=Object.entries(ROLES).find(([r,p])=>p===pass);if(found){role=found[0];sessionStorage.setItem('panel_role',role);sessionStorage.setItem('admin_logged','1');document.getElementById('loginScreen').classList.add('hidden');document.getElementById('app').classList.remove('hidden');applyRoleUI();addLog('Panele giriş yaptı');refreshData()}else{document.getElementById('loginError').innerText='Şifre yanlış kanka.'}}
 
